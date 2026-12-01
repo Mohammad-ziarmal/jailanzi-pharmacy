@@ -99,13 +99,13 @@ class _SalesScreenState extends State<SalesScreen> {
                             ),
                             const SizedBox(height: 6),
                             if (s.isDebt)
-                              Badge(
+                              ChipBadge(
                                 label:
                                     'پور پاتې: ${fmtAfn(s.remaining)}',
                                 color: AppColors.red,
                               )
                             else
-                              const Badge(
+                              const ChipBadge(
                                 label: 'ورکړل شوی',
                                 color: AppColors.green,
                               ),

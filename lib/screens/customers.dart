@@ -96,11 +96,11 @@ class _CustomersScreenState extends State<CustomersScreen> {
                           ),
                         ),
                         trailing: debt > 0
-                            ? Badge(
+                            ? ChipBadge(
                                 label: 'پور: ${fmtAfn(debt)}',
                                 color: AppColors.red,
                               )
-                            : const Badge(
+                            : const ChipBadge(
                                 label: 'پور نشته',
                                 color: AppColors.green,
                               ),
@@ -317,7 +317,7 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
                             mainAxisAlignment:
                                 MainAxisAlignment.spaceBetween,
                             children: [
-                              Badge(
+                              ChipBadge(
                                 label: 'پاتې: ${fmtAfn(s.remaining)}',
                                 color: AppColors.red,
                               ),

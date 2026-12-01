@@ -164,19 +164,19 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
                                       spacing: 8,
                                       runSpacing: 6,
                                       children: [
-                                        Badge(
+                                        ChipBadge(
                                           label:
                                               'بیه: ${fmtAfn(m.sellPrice)}',
                                           color: AppColors.gold,
                                         ),
-                                        Badge(
+                                        ChipBadge(
                                           label: 'شمېر: ${m.stock}',
                                           color: m.isLowStock
                                               ? AppColors.red
                                               : AppColors.green,
                                         ),
                                         if (m.expiry.isNotEmpty)
-                                          Badge(
+                                          ChipBadge(
                                             label:
                                                 'ختمېدو نېټه: ${fmtDate(m.expiry)}',
                                             color: m.isExpired

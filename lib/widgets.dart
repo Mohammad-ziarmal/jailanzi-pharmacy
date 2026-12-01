@@ -140,11 +140,11 @@ class StatCard extends StatelessWidget {
   }
 }
 
-class Badge extends StatelessWidget {
+class ChipBadge extends StatelessWidget {
   final String label;
   final Color color;
 
-  const Badge({required this.label, required this.color, super.key});
+  const ChipBadge({required this.label, required this.color, super.key});
 
   @override
   Widget build(BuildContext context) {
