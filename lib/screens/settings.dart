@@ -1,0 +1,169 @@
+// تنظیمات — د درملتون نوم، مالک، پیسې (AFN)، د اپ په اړه.
+
+import 'package:flutter/material.dart';
+import '../db.dart';
+import '../theme.dart';
+import '../widgets.dart';
+
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  final _pharmacy = TextEditingController();
+  final _owner = TextEditingController();
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _pharmacy.text = Settings.pharmacyName;
+    _owner.text = Settings.ownerName;
+  }
+
+  @override
+  void dispose() {
+    _pharmacy.dispose();
+    _owner.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final pharmacy = _pharmacy.text.trim();
+    final owner = _owner.text.trim();
+    if (pharmacy.isEmpty) {
+      showMsg(context, 'د درملتون نوم ولیکئ.');
+      return;
+    }
+    if (owner.isEmpty) {
+      showMsg(context, 'د مالک نوم ولیکئ.');
+      return;
+    }
+    setState(() => _saving = true);
+    await Settings.save(pharmacy, owner);
+    if (!mounted) return;
+    setState(() => _saving = false);
+    showMsg(context, 'تنظیمات خوندي شول.');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        const Text(
+          'د درملتون معلومات',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+            color: AppColors.textWhite,
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _pharmacy,
+          decoration: const InputDecoration(labelText: 'د درملتون نوم'),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _owner,
+          decoration: const InputDecoration(labelText: 'د مالک نوم'),
+        ),
+        const SizedBox(height: 12),
+        const Card(
+          child: Padding(
+            padding: EdgeInsets.all(16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'پیسې (اسعار)',
+                  style: TextStyle(color: AppColors.textWhite),
+                ),
+                Text(
+                  'AFN — افغانۍ',
+                  style: TextStyle(
+                    color: AppColors.gold,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        GoldButton(
+          label: _saving ? 'خوندي کېږي...' : 'خوندي کول',
+          onPressed: _saving ? null : _save,
+        ),
+        const SizedBox(height: 24),
+        const Text(
+          'د اپ په اړه',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+            color: AppColors.textWhite,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.asset(
+                        'assets/images/app-logo.png',
+                        width: 56,
+                        height: 56,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            Settings.pharmacyName,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textWhite,
+                            ),
+                          ),
+                          Text(
+                            'مالک: ${Settings.ownerName}',
+                            style: const TextStyle(
+                              color: AppColors.gold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'نسخه 1.0 • Offline Management',
+                  style: TextStyle(color: AppColors.textMuted),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'ډیټا یوازې په دې تلیفون کې خوندي کېږي — اپ بې انټرنیټه هم کار کوي.',
+                  style: TextStyle(color: AppColors.textMuted),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

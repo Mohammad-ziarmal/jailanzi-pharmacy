@@ -1,0 +1,29 @@
+name: jailanzi_pharmacy
+description: "جیلانزی درملتون — د درملتون مدیریت اپ (Flutter، بې انټرنیټه، ځايي ډیټابیس)"
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  # Local database — the app works fully offline, data stays on the phone.
+  sqflite: ^2.3.0
+  path: ^1.9.0
+  # Settings (pharmacy name / owner) stored on the phone.
+  shared_preferences: ^2.2.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
