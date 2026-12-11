@@ -158,11 +158,24 @@ class Settings {
   static String pharmacyName = defaultPharmacyName;
   static String ownerName = defaultOwnerName;
 
+  // ۴ عدده PIN قلف — یوازې په تلیفون کې خوندي کېږي (SharedPreferences).
+  // null یعنې کوډ لا نه دی ټاکل سوی (لومړی خلاصېدل).
+  static String? pin;
+
+  static bool get hasPin => pin != null && pin!.isNotEmpty;
+
   static Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     pharmacyName =
         prefs.getString('pharmacy_name') ?? defaultPharmacyName;
     ownerName = prefs.getString('owner_name') ?? defaultOwnerName;
+    pin = prefs.getString('app_pin');
+  }
+
+  static Future<void> setPin(String newPin) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('app_pin', newPin);
+    pin = newPin;
   }
 
   static Future<void> save(String pharmacy, String owner) async {

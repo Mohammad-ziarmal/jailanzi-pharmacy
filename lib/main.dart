@@ -7,6 +7,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'db.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'screens/pin_lock.dart';
 import 'screens/home.dart';
 import 'screens/medicines.dart';
 import 'screens/sales.dart';
@@ -95,16 +96,27 @@ class SplashScreen extends StatelessWidget {
               GoldButton(
                 label: 'پیل کول',
                 onPressed: () {
+                  // PIN قلف: که کوډ لا نه دی ټاکل سوی، لومړی یې وټاکه؛
+                  // که ټاکل سوی دی، لومړی یې ولیکه، بیا اپ خلاصېږي.
                   Navigator.of(context).pushReplacement(
                     MaterialPageRoute(
-                      builder: (_) => const HomeShell(),
+                      builder: (_) => PinLockScreen(
+                        setup: !Settings.hasPin,
+                        onUnlocked: (ctx) {
+                          Navigator.of(ctx).pushReplacement(
+                            MaterialPageRoute(
+                              builder: (_) => const HomeShell(),
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   );
                 },
               ),
               const SizedBox(height: 20),
               const Text(
-                'Offline Management • نسخه 1.0',
+                'Offline Management • نسخه 1.0.0+2',
                 style: TextStyle(color: AppColors.textMuted, fontSize: 13),
               ),
             ],
@@ -123,10 +135,46 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   int _index = 0;
   // Key to rebuild Home when returning to it (stats refresh).
   int _homeTick = 0;
+  bool _lockVisible = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // اپ چې له شالید څخه بېرته خلاصېږي، بیا PIN وغواړه.
+    if (state == AppLifecycleState.resumed &&
+        Settings.hasPin &&
+        !_lockVisible &&
+        mounted) {
+      _lockVisible = true;
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          fullscreenDialog: true,
+          builder: (_) => PinLockScreen(
+            setup: false,
+            onUnlocked: (ctx) {
+              _lockVisible = false;
+              Navigator.of(ctx).pop();
+            },
+          ),
+        ),
+      );
+    }
+  }
 
   void _goToTab(int index) {
     setState(() {

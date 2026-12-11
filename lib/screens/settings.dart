@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../db.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'pin_lock.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -101,6 +102,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         const SizedBox(height: 24),
         const Text(
+          'د اپ قلف (PIN)',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+            color: AppColors.textWhite,
+          ),
+        ),
+        const SizedBox(height: 12),
+        const Card(
+          child: Padding(
+            padding: EdgeInsets.all(16),
+            child: Text(
+              'اپ یوازي په ۴ عدده کوډ خلاصېږي. کوډ یوازې په دې تلیفون کې خوندي دی.',
+              style: TextStyle(color: AppColors.textMuted),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        GoldButton(
+          label: 'کوډ بدلول',
+          onPressed: () async {
+            final changed = await showChangePinDialog(context);
+            if (!mounted) return;
+            if (changed) showMsg(context, 'کوډ بدل سو.');
+          },
+        ),
+        const SizedBox(height: 24),
+        const Text(
           'د اپ په اړه',
           style: TextStyle(
             fontWeight: FontWeight.bold,
@@ -151,7 +180,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const SizedBox(height: 12),
                 const Text(
-                  'نسخه 1.0 • Offline Management',
+                  'نسخه 1.0.0+2 • Offline Management',
                   style: TextStyle(color: AppColors.textMuted),
                 ),
                 const SizedBox(height: 4),
