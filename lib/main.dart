@@ -116,7 +116,7 @@ class SplashScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               const Text(
-                'Offline Management • نسخه 1.0.0+2',
+                'Offline Management • نسخه 1.0.0+3',
                 style: TextStyle(color: AppColors.textMuted, fontSize: 13),
               ),
             ],
@@ -185,70 +185,79 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final pages = <Widget>[
-      HomeScreen(key: ValueKey(_homeTick), goToTab: _goToTab),
-      const MedicinesScreen(),
-      const SalesScreen(),
-      const CustomersScreen(),
-      const ReportsScreen(),
-      const SettingsScreen(),
-    ];
-    return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: Image.asset(
-                'assets/images/app-logo.png',
-                width: 36,
-                height: 36,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    // PharmacyDb.dataVersion is bumped after a backup restore; the
+    // version in every page key forces all tabs to reload their data
+    // instead of showing stale lists.
+    return ValueListenableBuilder<int>(
+      valueListenable: PharmacyDb.dataVersion,
+      builder: (context, version, _) {
+        final pages = <Widget>[
+          HomeScreen(
+              key: ValueKey('home-$version-$_homeTick'), goToTab: _goToTab),
+          MedicinesScreen(key: ValueKey('medicines-$version')),
+          SalesScreen(key: ValueKey('sales-$version')),
+          CustomersScreen(key: ValueKey('customers-$version')),
+          ReportsScreen(key: ValueKey('reports-$version')),
+          SettingsScreen(key: ValueKey('settings-$version')),
+        ];
+        return Scaffold(
+          appBar: AppBar(
+            title: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  Settings.pharmacyName,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.asset(
+                    'assets/images/app-logo.png',
+                    width: 36,
+                    height: 36,
                   ),
                 ),
-                const Text(
-                  'د درملتون مدیریت سیستم',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: AppColors.textMuted,
-                  ),
+                const SizedBox(width: 10),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      Settings.pharmacyName,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const Text(
+                      'د درملتون مدیریت سیستم',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
-        ),
-        centerTitle: false,
-      ),
-      body: IndexedStack(index: _index, children: pages),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _index,
-        onTap: _goToTab,
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'کور'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.medication), label: 'درمل'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.shopping_cart), label: 'خرڅلاو'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.people), label: 'حسابونه'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.bar_chart), label: 'راپور'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.settings), label: 'تنظیمات'),
-        ],
-      ),
+            centerTitle: false,
+          ),
+          body: IndexedStack(index: _index, children: pages),
+          bottomNavigationBar: BottomNavigationBar(
+            currentIndex: _index,
+            onTap: _goToTab,
+            items: const [
+              BottomNavigationBarItem(icon: Icon(Icons.home), label: 'کور'),
+              BottomNavigationBarItem(
+                  icon: Icon(Icons.medication), label: 'درمل'),
+              BottomNavigationBarItem(
+                  icon: Icon(Icons.shopping_cart), label: 'خرڅلاو'),
+              BottomNavigationBarItem(
+                  icon: Icon(Icons.people), label: 'حسابونه'),
+              BottomNavigationBarItem(
+                  icon: Icon(Icons.bar_chart), label: 'راپور'),
+              BottomNavigationBarItem(
+                  icon: Icon(Icons.settings), label: 'تنظیمات'),
+            ],
+          ),
+        );
+      },
     );
   }
 }

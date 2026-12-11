@@ -1,6 +1,7 @@
 // جیلانزی درملتون — local database (sqflite, offline-first).
 // All data stays on the phone. No server, no internet needed.
 
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart' as p;
@@ -164,12 +165,22 @@ class Settings {
 
   static bool get hasPin => pin != null && pin!.isNotEmpty;
 
+  // Default PIN chosen by the owner (2026-12-12). Used ONLY when no
+  // PIN has been set yet, so first launch goes straight to the lock
+  // screen. An existing PIN is never overwritten. Changeable anytime
+  // in Settings -> «کوډ بدلول».
+  static const String _defaultPin = '5437';
+
   static Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     pharmacyName =
         prefs.getString('pharmacy_name') ?? defaultPharmacyName;
     ownerName = prefs.getString('owner_name') ?? defaultOwnerName;
     pin = prefs.getString('app_pin');
+    if (pin == null || pin!.isEmpty) {
+      pin = _defaultPin;
+      await prefs.setString('app_pin', pin!);
+    }
   }
 
   static Future<void> setPin(String newPin) async {
@@ -190,6 +201,10 @@ class Settings {
 // ------------------------------------------------------------------ database
 class PharmacyDb {
   static Database? _db;
+
+  /// Bumped after a backup restore so every tab rebuilds with the
+  /// restored data instead of showing stale lists (see main.dart).
+  static final ValueNotifier<int> dataVersion = ValueNotifier<int>(0);
 
   static Future<Database> get db async {
     if (_db != null) return _db!;

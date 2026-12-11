@@ -1,6 +1,9 @@
-// تنظیمات — د درملتون نوم، مالک، پیسې (AFN)، د اپ په اړه.
+// تنظیمات — د درملتون نوم، مالک، پیسې (AFN)، قلف، بیک اپ، د اپ په اړه.
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
+import '../backup.dart';
 import '../db.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -18,6 +21,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final _pharmacy = TextEditingController();
   final _owner = TextEditingController();
   bool _saving = false;
+  bool _backupBusy = false;
 
   @override
   void initState() {
@@ -49,6 +53,95 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (!mounted) return;
     setState(() => _saving = false);
     showMsg(context, 'تنظیمات خوندي شول.');
+  }
+
+  /// بیک اپ جوړ کړه — one JSON file with all data (never the PIN),
+  /// shared via the phone share sheet (WhatsApp / Files).
+  Future<void> _exportBackup() async {
+    setState(() => _backupBusy = true);
+    try {
+      final file = await BackupService.createBackupFile();
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path)],
+          text: 'د جیلانزی درملتون بیک اپ',
+        ),
+      );
+    } catch (_) {
+      if (mounted) showMsg(context, 'بیک اپ جوړ نه سو. بیا هڅه وکړه.');
+    } finally {
+      if (mounted) setState(() => _backupBusy = false);
+    }
+  }
+
+  /// بیک اپ بېرته راوړه — pick the backup file, validate it, warn,
+  /// then replace all data in one transaction.
+  Future<void> _restoreBackup() async {
+    final picked = await FilePicker.platform.pickFiles(type: FileType.any);
+    if (picked == null || picked.files.isEmpty) return; // user cancelled
+    final path = picked.files.first.path;
+    if (path == null) return;
+
+    BackupData data;
+    try {
+      data = await BackupService.readBackupFile(path);
+    } on BackupException catch (e) {
+      if (mounted) showMsg(context, e.message);
+      return;
+    } catch (_) {
+      if (mounted) {
+        showMsg(context, 'دا فایل د بیک اپ فایل نه دی. سم فایل وټاکه.');
+      }
+      return;
+    }
+    if (!mounted) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('بیک اپ بېرته راوړه'),
+        content: Text(
+          'په دغه فایل کي: درمل ${data.count('medicines')}، '
+          'خرڅلاو ${data.count('sales')}، '
+          'پیرودونکي ${data.count('customers')}.\n\n'
+          'اوسني معلومات به حذف سي او د بیک اپ معلومات به راسي. ډاډه يې؟',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('نه، مه کوه'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('هو، بېرته راوړه'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _backupBusy = true);
+    try {
+      await BackupService.restoreBackup(data);
+    } catch (_) {
+      // The restore runs in one transaction, so on any failure the
+      // current data is still exactly as it was.
+      if (mounted) {
+        setState(() => _backupBusy = false);
+        showMsg(context,
+            'بیک اپ بېرته راوړل نه سو. اوسني معلومات هماغسي پاتي دي.');
+      }
+      return;
+    }
+    if (!mounted) return;
+    _pharmacy.text = Settings.pharmacyName;
+    _owner.text = Settings.ownerName;
+    setState(() => _backupBusy = false);
+    showMsg(context, 'بیک اپ بېرته راوړل سو — ټول معلومات تازه سول.');
+    // Rebuild every tab with the restored data. This recreates this
+    // screen too, so it must be the last step — nothing may use
+    // context or setState after it.
+    PharmacyDb.dataVersion.value++;
   }
 
   @override
@@ -128,6 +221,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
             if (!mounted) return;
             if (changed) showMsg(context, 'کوډ بدل سو.');
           },
+        ),
+        const SizedBox(height: 24),
+        const Text(
+          'بیک اپ (کاپي)',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+            color: AppColors.textWhite,
+          ),
+        ),
+        const SizedBox(height: 12),
+        const Card(
+          child: Padding(
+            padding: EdgeInsets.all(16),
+            child: Text(
+              'د درملتون ټول معلومات — درمل، خرڅلاو، پورونه او پیرودونکي — په یوه فایل کي خوندي کړه او خپل واټساپ ته ولېږه. که ټیلیفون بدل سي یا معلومات ورک سي، هماغه فایل بېرته راوړه.',
+              style: TextStyle(color: AppColors.textMuted),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        GoldButton(
+          label: 'بیک اپ جوړ کړه',
+          icon: Icons.backup,
+          onPressed: _backupBusy ? null : _exportBackup,
+        ),
+        const SizedBox(height: 12),
+        GoldButton(
+          label: 'بیک اپ بېرته راوړه',
+          icon: Icons.restore,
+          onPressed: _backupBusy ? null : _restoreBackup,
         ),
         const SizedBox(height: 24),
         const Text(
@@ -229,7 +353,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const SizedBox(height: 12),
                 const Text(
-                  'نسخه 1.0.0+2 • Offline Management',
+                  'نسخه 1.0.0+3 • Offline Management',
                   style: TextStyle(color: AppColors.textMuted),
                 ),
                 const SizedBox(height: 4),
