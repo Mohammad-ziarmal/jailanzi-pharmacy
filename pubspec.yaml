@@ -17,6 +17,8 @@ dependencies:
   path: ^1.9.0
   # Settings (pharmacy name / owner) stored on the phone.
   shared_preferences: ^2.2.3
+  # Tappable contacts on the maker page (phone / WhatsApp / email).
+  url_launcher: ^6.3.0
 
 dev_dependencies:
   flutter_test:

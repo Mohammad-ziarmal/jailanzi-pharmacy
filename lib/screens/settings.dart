@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../db.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'maker.dart';
 import 'pin_lock.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -127,6 +128,54 @@ class _SettingsScreenState extends State<SettingsScreen> {
             if (!mounted) return;
             if (changed) showMsg(context, 'کوډ بدل سو.');
           },
+        ),
+        const SizedBox(height: 24),
+        const Text(
+          'د اپ جوړونکی',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+            color: AppColors.textWhite,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.gold.withOpacity(0.18),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.person,
+                color: AppColors.gold,
+                size: 24,
+              ),
+            ),
+            title: const Text(
+              'د اپ جوړونکی',
+              style: TextStyle(
+                color: AppColors.textWhite,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            subtitle: const Text(
+              'محمد زیارمل — اړیکې او خدمتونه',
+              style: TextStyle(color: AppColors.textMuted),
+            ),
+            trailing: const Icon(
+              Icons.chevron_left,
+              color: AppColors.textMuted,
+            ),
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const MakerScreen(),
+                ),
+              );
+            },
+          ),
         ),
         const SizedBox(height: 24),
         const Text(
