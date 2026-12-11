@@ -61,11 +61,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() => _backupBusy = true);
     try {
       final file = await BackupService.createBackupFile();
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(file.path)],
-          text: 'د جیلانزی درملتون بیک اپ',
-        ),
+      await Share.shareXFiles(
+        [XFile(file.path)],
+        text: 'د جیلانزی درملتون بیک اپ',
       );
     } catch (_) {
       if (mounted) showMsg(context, 'بیک اپ جوړ نه سو. بیا هڅه وکړه.');
